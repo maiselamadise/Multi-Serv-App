@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Courier</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="container">
+
+  <div class="topbar">
+    <button class="home-btn" onclick="goTo('index.html')">🏠</button>
+    <h1>Courier</h1>
+  </div>
+
+  <form id="courierForm">
+    <input type="text" id="pickup" placeholder="Pickup Address" required>
+    <input type="text" id="delivery" placeholder="Delivery Address" required>
+
+    <select id="size">
+      <option>Small</option>
+      <option>Medium</option>
+      <option>Large</option>
+    </select>
+
+    <button type="submit">Continue</button>
+  </form>
+
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
