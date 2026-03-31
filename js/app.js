@@ -2,6 +2,15 @@ function goTo(page) {
   window.location.href = page;
 }
 
+/* SAVE MULTIPLE ORDERS */
+function saveOrder(order) {
+  let orders = JSON.parse(localStorage.getItem("orders")) || [];
+  orders.push(order);
+
+  localStorage.setItem("orders", JSON.stringify(orders));
+  localStorage.setItem("order", JSON.stringify(order));
+}
+
 /* PRICE */
 function calculatePrice(order) {
   let price = 0;
@@ -24,19 +33,22 @@ function calculatePrice(order) {
 /* LAUNDRY */
 const laundryForm = document.getElementById("laundryForm");
 if (laundryForm) {
-  laundryForm.addEventListener("submit", function(e) {
+  laundryForm.addEventListener("submit", e => {
     e.preventDefault();
 
     const order = {
       service: "Laundry",
-      type: document.getElementById("laundryType").value,
-      items: parseInt(document.getElementById("items").value),
-      date: document.getElementById("pickupDate").value,
-      express: document.getElementById("express").checked,
-      instructions: document.getElementById("instructions").value
+      name: name.value,
+      phone: phone.value,
+      email: email.value,
+      type: laundryType.value,
+      items: parseInt(items.value) || 0,
+      date: pickupDate.value,
+      express: express.checked,
+      instructions: instructions.value
     };
 
-    localStorage.setItem("order", JSON.stringify(order));
+    saveOrder(order);
     goTo("summary.html");
   });
 }
@@ -44,17 +56,20 @@ if (laundryForm) {
 /* COURIER */
 const courierForm = document.getElementById("courierForm");
 if (courierForm) {
-  courierForm.addEventListener("submit", function(e) {
+  courierForm.addEventListener("submit", e => {
     e.preventDefault();
 
     const order = {
       service: "Courier",
-      pickup: document.getElementById("pickup").value,
-      delivery: document.getElementById("delivery").value,
-      size: document.getElementById("size").value
+      name: name.value,
+      phone: phone.value,
+      email: email.value,
+      pickup: pickup.value,
+      delivery: delivery.value,
+      size: size.value
     };
 
-    localStorage.setItem("order", JSON.stringify(order));
+    saveOrder(order);
     goTo("summary.html");
   });
 }
@@ -69,34 +84,40 @@ if (summary) {
 
     summary.innerHTML = `
       <div class="card">
-        <p><strong>Service:</strong> ${order.service}</p>
-        ${order.type ? `<p>Type: ${order.type}</p>` : ""}
-        ${order.items ? `<p>Items: ${order.items}</p>` : ""}
-        ${order.date ? `<p>Date: ${order.date}</p>` : ""}
-        ${order.express ? `<p>⚡ Express</p>` : ""}
-        ${order.instructions ? `<p>Notes: ${order.instructions}</p>` : ""}
-        ${order.pickup ? `<p>Pickup: ${order.pickup}</p>` : ""}
-        ${order.delivery ? `<p>Delivery: ${order.delivery}</p>` : ""}
+        <p><strong>${order.name}</strong></p>
+        <p>${order.service}</p>
         <h2>💰 R${price}</h2>
       </div>
     `;
   }
 }
 
+/* HISTORY */
+const historyDiv = document.getElementById("history");
+if (historyDiv) {
+  const orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+  historyDiv.innerHTML = orders.length
+    ? orders.map(o => `
+      <div class="card">
+        <p>${o.service}</p>
+        <p>${o.name}</p>
+        <p>💰 R${calculatePrice(o)}</p>
+      </div>
+    `).join("")
+    : "<p>No orders yet.</p>";
+}
+
+/* CLEAR */
+function clearHistory() {
+  localStorage.removeItem("orders");
+  location.reload();
+}
+
 /* TRACKING */
 const status = document.getElementById("status");
 if (status) {
-  const steps = [
-    "📦 Order Received",
-    "🚚 In Progress",
-    "📍 On the Way",
-    "✅ Delivered"
-  ];
-
+  const steps = ["📦 Received","🚚 In Progress","📍 On the Way","✅ Delivered"];
   let i = 0;
-
-  setInterval(() => {
-    status.textContent = steps[i];
-    i = (i + 1) % steps.length;
-  }, 2500);
+  setInterval(()=>{status.textContent=steps[i];i=(i+1)%steps.length;},2500);
 }
